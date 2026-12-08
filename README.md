@@ -57,7 +57,8 @@ It's one HTML file, with no framework, build step or dependencies apart from Goo
 - Keyboard navigation with visible focus rings. The mobile menu closes on `Esc`, and the page behind it can't be tabbed into while it's open.
 - `prefers-reduced-motion` support: the name appears already in place, and nothing animates.
 - Text contrast is at least 4.5:1 against the background.
-- No images. The canvas only redraws while the hero is on screen.
+- No images. Each frame draws all the dots in two batched paths, and the animation sleeps once the name settles. A touch, cursor or scroll wakes it, and it never runs while the hero is off screen.
+- On touch screens, dragging sideways across the name pushes the dots, while vertical swipes still scroll the page. Hover effects only apply on devices with a mouse, so nothing stays "stuck" after a tap.
 - SEO: meta description, Open Graph tags and `Person` structured data.
 
 ## Run locally
