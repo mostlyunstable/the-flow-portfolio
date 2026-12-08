@@ -462,13 +462,20 @@ const hero=$('.hero'), cv=$('#dots'), ctx=cv.getContext('2d'), box=$('#heroName'
 const INK='#EDEAE3', HOT='#F05A22';
 let W=0,H=0,N=0,R=120,rad=2,lastW=0;
 let HX,HY,X,Y,VX,VY,DL,S;                 // typed arrays: home, position, velocity, release delay, seed
-let mx=-1e4,my=-1e4,t0=0,raf=0,vis=true,out=0,still=0;
+let mx=-1e4,my=-1e4,t0=0,raf=0,vis=true,out=0,still=0,SI,SH;
+// one pre-drawn dot per colour, stamped with drawImage: far cheaper than a path per dot
+function sprite(color,dpr){
+  const px=Math.ceil((rad*2+2)*dpr),c=document.createElement('canvas');c.width=c.height=px;
+  const g=c.getContext('2d');g.fillStyle=color;g.beginPath();g.arc(px/2,px/2,rad*dpr,0,6.2832);g.fill();
+  return {c,s:px/dpr,h:px/dpr/2};
+}
 function build(settled){
   const dpr=Math.min(devicePixelRatio||1,2);
   W=hero.clientWidth;H=hero.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   const r=box.getBoundingClientRect(), hr=hero.getBoundingClientRect();
   const bx=r.left-hr.left, by=r.top-hr.top, bw=r.width, bh=r.height;
   const mob=W<760, gap=mob?5:7; rad=mob?1.55:2; R=mob?64:120;
+  SI=sprite(INK,dpr);SH=sprite(HOT,dpr);
   const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});
   const lines=['MAYANK','KUMAR'];
   let fs=100;c.font=`900 ${fs}px "Big Shoulders Display"`;
@@ -492,7 +499,7 @@ function draw(){
   const el=(performance.now()-t0)/1000, R2=R*R, rise=H*.16, spread=H*.3, side=W*.06;
   let moving=0;
   ctx.globalAlpha=1-out;
-  const pc=new Path2D(), ph=new Path2D();          // two batched paths: settled dots and displaced dots
+  const si=SI.c,sh=SH.c,ss=SI.s,hs=SI.h;
   for(let i=0;i<N;i++){
     const tx=HX[i]+out*(S[i]-.5)*side, ty=HY[i]-out*(rise+S[i]*spread);
     let x=X[i],y=Y[i];
@@ -507,10 +514,8 @@ function draw(){
     }
     X[i]=x;Y[i]=y;
     const ox=x-HX[i],oy=y-HY[i];
-    const p=(out===0&&ox*ox+oy*oy>36)?ph:pc;
-    p.moveTo(x+rad,y);p.arc(x,y,rad,0,6.2832);
+    ctx.drawImage((out===0&&ox*ox+oy*oy>36)?sh:si,x-hs,y-hs,ss,ss);
   }
-  ctx.fillStyle=INK;ctx.fill(pc);ctx.fillStyle=HOT;ctx.fill(ph);
   // sleep once everything has settled and nothing is touching it; any input wakes it again
   still=moving?0:still+1;
   if(!reduce&&vis&&still<4)raf=requestAnimationFrame(draw);
