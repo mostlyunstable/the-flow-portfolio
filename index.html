@@ -214,7 +214,7 @@ footer button .ar{display:inline-block;transition:transform .5s var(--ease)}
   .nav ol{display:none}
   .menu-btn{display:block}
   .hero{grid-template-columns:1fr;display:flex;flex-direction:column}
-  .hero-name{margin-top:84px;height:clamp(150px,52vw,320px);width:100%}
+  .hero-name{margin-top:84px;height:clamp(170px,58vw,340px);width:100%}
   .hero-now{margin-top:28px;grid-template-columns:1fr 1fr;gap:16px}
   .hero-now .now-row:last-child{grid-column:1 / -1}
   .hero-foot{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:auto;padding-top:48px}
@@ -474,15 +474,20 @@ function build(settled){
   W=hero.clientWidth;H=hero.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   const r=box.getBoundingClientRect(), hr=hero.getBoundingClientRect();
   const bx=r.left-hr.left, by=r.top-hr.top, bw=r.width, bh=r.height;
-  const mob=W<760, gap=mob?5:7; rad=mob?1.55:2; R=mob?64:120;
+  // phones: finer grid, open letter spacing and line gap so the condensed letters stay readable as dots
+  const mob=W<760, gap=mob?4:7; rad=mob?1.5:2; R=mob?64:120;
+  const track=mob?.09:0, lead=mob?1.04:.84;
   SI=sprite(INK,dpr);SH=sprite(HOT,dpr);
   const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});
   const lines=['MAYANK','KUMAR'];
-  let fs=100;c.font=`900 ${fs}px "Big Shoulders Display"`;
-  const mw=Math.max(...lines.map(l=>c.measureText(l).width));
-  fs=Math.min(fs*bw/mw, bh/(2*.84));c.font=`900 ${fs}px "Big Shoulders Display"`;
-  const lh=fs*.84;
-  lines.forEach((l,i)=>c.fillText(l,bx,by+lh*(i+1)-fs*.04));
+  const font=s=>`900 ${s}px "Big Shoulders Display"`;
+  c.font=font(100);
+  const lineW=l=>[...l].reduce((w,ch)=>w+c.measureText(ch).width,0)+track*100*(l.length-1);
+  const mw=Math.max(...lines.map(lineW));
+  const fs=Math.min(100*bw/mw, bh/(2*lead));c.font=font(fs);
+  const lh=fs*lead;
+  lines.forEach((l,i)=>{let x=bx;const y=by+lh*(i+1)-fs*.04-(lead-.84)*fs*.5;
+    for(const ch of l){c.fillText(ch,x,y);x+=c.measureText(ch).width+track*fs}});
   const d=c.getImageData(0,0,W,H).data, hx=[], hy=[];
   for(let y=0;y<H;y+=gap)for(let x=0;x<W;x+=gap){if(d[(Math.round(y)*W+Math.round(x))*4+3]>128){hx.push(x);hy.push(y)}}
   N=hx.length;HX=Float32Array.from(hx);HY=Float32Array.from(hy);
